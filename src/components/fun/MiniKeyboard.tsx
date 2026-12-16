@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { playKey } from "./audio";
 
 const WHITE = [
@@ -26,6 +26,14 @@ const BLACK = [
 const KEY_WIDTH = 100 / WHITE.length;
 
 type Floating = { id: number; left: number; note: string };
+
+/**
+ * No toque, o navegador "prende" o dedo na primeira tecla (captura implícita) e as outras
+ * nunca recebem o pointerenter. Soltar a captura deixa deslizar o dedo pelas teclas.
+ */
+const releaseCapture = (e: PointerEvent<HTMLElement>) => {
+  if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+};
 
 export function MiniKeyboard({ label }: { label: string }) {
   const [down, setDown] = useState<Set<string>>(new Set());
@@ -63,7 +71,7 @@ export function MiniKeyboard({ label }: { label: string }) {
 
   return (
     <div
-      className="relative h-full touch-none select-none rounded-xl bg-[#1a1424] p-2 pt-5 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="relative h-full touch-none select-none [-webkit-touch-callout:none] rounded-xl bg-[#1a1424] p-2 pt-5 outline-none focus-visible:ring-2 focus-visible:ring-accent"
       role="group"
       aria-label={label}
       tabIndex={0}
@@ -86,7 +94,10 @@ export function MiniKeyboard({ label }: { label: string }) {
               type="button"
               tabIndex={-1}
               aria-label={w.note}
-              onPointerDown={() => press(`w${i}`, w.freq, w.note, (i + 0.5) * KEY_WIDTH)}
+              onPointerDown={(e) => {
+                releaseCapture(e);
+                press(`w${i}`, w.freq, w.note, (i + 0.5) * KEY_WIDTH);
+              }}
               onPointerEnter={(e) => e.buttons === 1 && press(`w${i}`, w.freq, w.note, (i + 0.5) * KEY_WIDTH)}
               className={`piano-white flex-1 rounded-b-md ${down.has(`w${i}`) ? "is-down" : ""}`}
             />
@@ -98,7 +109,10 @@ export function MiniKeyboard({ label }: { label: string }) {
             type="button"
             tabIndex={-1}
             aria-label={b.note}
-            onPointerDown={() => press(`b${i}`, b.freq, b.note, (b.after + 1) * KEY_WIDTH)}
+            onPointerDown={(e) => {
+              releaseCapture(e);
+              press(`b${i}`, b.freq, b.note, (b.after + 1) * KEY_WIDTH);
+            }}
             onPointerEnter={(e) => e.buttons === 1 && press(`b${i}`, b.freq, b.note, (b.after + 1) * KEY_WIDTH)}
             style={{ left: `calc(${(b.after + 1) * KEY_WIDTH}% - ${KEY_WIDTH * 0.32}%)`, width: `${KEY_WIDTH * 0.64}%` }}
             className={`piano-black absolute top-0 h-[60%] rounded-b-md ${down.has(`b${i}`) ? "is-down" : ""}`}

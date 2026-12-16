@@ -58,6 +58,7 @@ export const en: Dict = {
       keyboard: {
         title: "Keyboard",
         hint: "tap the keys or use A–K",
+        hintTouch: "tap or slide across the keys",
         label: "Mini keyboard: play a note",
         text: "I play keyboard and I sing. Daily practice, patience and attention to detail matter as much in music as in code.",
       },

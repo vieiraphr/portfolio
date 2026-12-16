@@ -56,6 +56,7 @@ export const pt = {
       keyboard: {
         title: "Teclado",
         hint: "toque as teclas ou use A–K",
+        hintTouch: "toque ou deslize pelas teclas",
         label: "Mini teclado: toque uma nota",
         text: "Toco teclado e canto. Prática diária, paciência e atenção aos detalhes valem tanto na música quanto no código.",
       },

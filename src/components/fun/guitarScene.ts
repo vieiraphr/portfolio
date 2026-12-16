@@ -328,20 +328,39 @@ export function createGuitarScene(
   root.rotation.set(BASE_ROT.x, BASE_ROT.y, BASE_ROT.z);
   scene.add(root);
 
+  // Em caixas estreitas (celular) o violão deitado fica minúsculo. Procura a inclinação no
+  // próprio plano (eixo z) que deixa ele maior na caixa atual; em telas largas fica a original.
+  let baseZ = BASE_ROT.z;
+  const box = new THREE.Box3();
+  const size = new THREE.Vector3();
+  const distanceFor = (z: number) => {
+    root.rotation.set(BASE_ROT.x, BASE_ROT.y, z);
+    root.updateMatrixWorld(true);
+    box.setFromObject(root).getSize(size);
+    const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    return Math.max(size.y / 2 / tanV, size.x / 2 / (tanV * camera.aspect));
+  };
+
   const fit = () => {
     const width = container.clientWidth || 1;
     const height = container.clientHeight || 1;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
 
-    root.rotation.set(BASE_ROT.x, BASE_ROT.y, BASE_ROT.z);
-    root.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(root);
-    const size = box.getSize(new THREE.Vector3());
-    const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const distV = size.y / 2 / tanV;
-    const distH = size.x / 2 / (tanV * camera.aspect);
-    camera.position.set(0, 0, Math.max(distV, distH) * 1.12);
+    const original = distanceFor(BASE_ROT.z);
+    let bestZ = BASE_ROT.z;
+    let bestDist = original;
+    for (let z = 0.1; z <= 0.75; z += 0.05) {
+      const d = distanceFor(z);
+      if (d < bestDist) {
+        bestDist = d;
+        bestZ = z;
+      }
+    }
+    // só troca se ficar bem maior (> 8%), para não mudar o visual em telas largas
+    baseZ = bestDist < original * 0.92 ? bestZ : BASE_ROT.z;
+    root.rotation.set(BASE_ROT.x, BASE_ROT.y, baseZ);
+    camera.position.set(0, 0, distanceFor(baseZ) * 1.12);
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   };
@@ -447,7 +466,7 @@ export function createGuitarScene(
     tilt.x += (tiltTarget.x - tilt.x) * Math.min(1, dt * 6);
     tilt.y += (tiltTarget.y - tilt.y) * Math.min(1, dt * 6);
     const sway = reducedMotion || !hovering ? 0 : Math.sin(t * 0.7) * 0.035;
-    root.rotation.set(BASE_ROT.x + tilt.x, BASE_ROT.y + tilt.y + sway, BASE_ROT.z);
+    root.rotation.set(BASE_ROT.x + tilt.x, BASE_ROT.y + tilt.y + sway, baseZ);
 
     strings.forEach((s, i) => {
       if (s.amp < 0.001) {

@@ -300,6 +300,7 @@ function Personal({ dict }: { dict: Dict }) {
       key: "keyboard",
       title: p.keyboard.title,
       hint: p.keyboard.hint,
+      hintTouch: p.keyboard.hintTouch,
       text: p.keyboard.text,
       widget: <MiniKeyboard label={p.keyboard.label} />,
     },
@@ -339,10 +340,20 @@ function Personal({ dict }: { dict: Dict }) {
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         {cards.map((card) => (
           <article key={card.key} data-reveal className="card flex flex-col gap-4 rounded-3xl p-5 sm:p-6">
-            <div className={`${card.tall ? "min-h-44" : "h-44"} rounded-2xl border border-line bg-bg/70 p-3`}>{card.widget}</div>
+            <div className={`${card.tall ? "min-h-44" : "h-52 md:h-44"} rounded-2xl border border-line bg-bg/70 p-3`}>{card.widget}</div>
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <h4 className="text-xl font-bold">{card.title}</h4>
-              <span className="font-mono text-xs text-muted">↳ {card.hint}</span>
+              <span className="font-mono text-xs text-muted">
+                ↳{" "}
+                {"hintTouch" in card && card.hintTouch ? (
+                  <>
+                    <span className="pointer-coarse:hidden">{card.hint}</span>
+                    <span className="hidden pointer-coarse:inline">{card.hintTouch}</span>
+                  </>
+                ) : (
+                  card.hint
+                )}
+              </span>
             </div>
             {card.badge && (
               <p className="w-fit rounded-full border border-line px-3 py-1 font-mono text-xs">{card.badge}</p>
